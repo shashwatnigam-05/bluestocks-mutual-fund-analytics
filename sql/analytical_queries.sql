@@ -214,6 +214,96 @@ JOIN last_values l
     ON f.index_name = l.index_name
 ORDER BY percentage_change DESC;
 
+-- ==========================================
+-- DAY 4: FINANCIAL PERFORMANCE ANALYSIS
+-- ==========================================
+
+-- Q1. Top 10 schemes by 3-year returns
+SELECT
+    scheme_name,
+    fund_house,
+    category,
+    return_3yr_pct,
+    benchmark_3yr_pct,
+    ROUND(return_3yr_pct - benchmark_3yr_pct, 2) AS excess_return
+FROM scheme_performance
+ORDER BY return_3yr_pct DESC
+LIMIT 10;
+
+-- Q2. Top 10 schemes by Sharpe ratio
+SELECT
+    scheme_name,
+    category,
+    sharpe_ratio,
+    sortino_ratio,
+    std_dev_ann_pct,
+    max_drawdown_pct
+FROM scheme_performance
+ORDER BY sharpe_ratio DESC
+LIMIT 10;
+
+-- Q3. Top 10 schemes by Alpha
+SELECT
+    scheme_name,
+    category,
+    alpha,
+    beta,
+    return_3yr_pct,
+    benchmark_3yr_pct
+FROM scheme_performance
+ORDER BY alpha DESC
+LIMIT 10;
+
+
+-- Q4. 10 schemes with the lowest expense ratios
+SELECT
+    scheme_name,
+    category,
+    expense_ratio_pct,
+    return_3yr_pct,
+    sharpe_ratio
+FROM scheme_performance
+ORDER BY expense_ratio_pct ASC
+LIMIT 10;
+
+
+-- Q5. Category-wise financial performance
+SELECT
+    category,
+    COUNT(*) AS scheme_count,
+    ROUND(AVG(expense_ratio_pct), 2) AS avg_expense_ratio,
+    ROUND(AVG(return_3yr_pct), 2) AS avg_3yr_return,
+    ROUND(AVG(sharpe_ratio), 2) AS avg_sharpe
+FROM scheme_performance
+GROUP BY category
+ORDER BY avg_3yr_return DESC;
+
+
+-- Q6. Fund house performance comparison
+SELECT
+    fund_house,
+    COUNT(*) AS scheme_count,
+    ROUND(AVG(return_3yr_pct), 2) AS avg_3yr_return,
+    ROUND(AVG(sharpe_ratio), 2) AS avg_sharpe,
+    ROUND(AVG(alpha), 2) AS avg_alpha
+FROM scheme_performance
+GROUP BY fund_house
+ORDER BY avg_3yr_return DESC;
+
+
+-- Q7. High-return and risk-adjusted scheme screening
+SELECT
+    scheme_name,
+    category,
+    return_3yr_pct,
+    sharpe_ratio,
+    alpha,
+    beta,
+    expense_ratio_pct
+FROM scheme_performance
+WHERE return_3yr_pct > 15
+  AND sharpe_ratio >= 0.8
+ORDER BY return_3yr_pct DESC;
 
 -- ============================================================
 -- END OF ANALYTICAL SQL QUERIES
